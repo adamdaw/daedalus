@@ -27,7 +27,7 @@ sequenceDiagram
     Order->>SQS: Publish order.placed event
     Order-->>GW: 201 Created (orderId)
     GW-->>Client: 201 Created (orderId)
-    Note over SQS: Fulfillment and notification\ncontinue asynchronously
+    Note over SQS: Fulfillment and notification<br/>continue asynchronously
 ```
 
 ## Scenario: Payment Failure
