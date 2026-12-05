@@ -100,9 +100,17 @@ download `diagram.lua` from the new release tag at https://github.com/pandoc-ext
 replace the file. The version comment at the top of the file and the `local version` variable
 must be updated to match.
 
-One local deviation: the Mermaid engine no longer passes `--pdfFit` to mmdc (removed in
-mermaid-cli 12, which fits PDFs by default and rejects the flag). Re-apply it when upgrading
-unless upstream has fixed it — https://github.com/pandoc-ext/diagram/issues/73.
+Two local deviations, both in the Mermaid engine. Re-apply them when upgrading:
+- It no longer passes `--pdfFit` to mmdc (removed in mermaid-cli 12, which fits PDFs by
+  default and rejects the flag), unless upstream has fixed it —
+  https://github.com/pandoc-ext/diagram/issues/73.
+- It passes `--configFile filters/mermaid-config.json` (resolved to an absolute path from the
+  filter's own location) so Docker, CI and local builds share one Mermaid config. The config
+  keeps the Mermaid 11 look on Mermaid 12: `layout: dagre` (12 defaults to ELK),
+  `look: classic` (12 defaults flowcharts to `neo`, which adds drop shadows), and
+  `flowchart.wrappingWidth: 200` / `flowchart.minNodeWidth: 0` (12 wraps labels at 120px
+  and enforces a 120px minimum node width). Keep `theme` out of this file: mmdc lets the
+  config file override `--theme`, which would break `MERMAID_THEME`.
 
 ### markdownlint-cli@0.50.1
 Pinned across six places — update all together: `package.json` (source of truth),

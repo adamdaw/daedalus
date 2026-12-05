@@ -151,6 +151,17 @@ local graphviz = {
 }
 
 --- Mermaid engine
+
+-- Local deviation from v1.2.0: pass the repo-wide Mermaid config (filters/mermaid-config.json,
+-- next to this filter) to mmdc. Mermaid 12 changed the defaults (ELK layout, `neo` look,
+-- narrower label wrapping); the config restores the Mermaid 11 look. Resolved to an absolute
+-- path here because the engine runs mmdc inside a temporary directory.
+local mermaid_config = pandoc.path.join{
+  pandoc.system.get_working_directory(),
+  pandoc.path.directory(PANDOC_SCRIPT_FILE),
+  'mermaid-config.json',
+}
+
 local mermaid = {
   line_comment_start = '%%',
   mime_types = mime_types_set{'pdf', 'png', 'svg'},
@@ -167,7 +178,7 @@ local mermaid = {
         -- as unknown. Upstream: https://github.com/pandoc-ext/diagram/issues/73
         pipe(
           self.execpath or 'mmdc',
-          {"--input", infile, "--output", outfile},
+          {"--configFile", mermaid_config, "--input", infile, "--output", outfile},
           ''
         )
         return read_file(outfile), mime_type
