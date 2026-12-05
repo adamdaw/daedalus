@@ -340,10 +340,16 @@ Pull requests from forks run with a restricted `GITHUB_TOKEN` that does not have
 write` permission. Attempting a `docker push` on a fork PR fails with 403. Skipping push on
 PR still builds and validates the Docker image.
 
-Pushes to other branches (Dependabot branches, feature branches) are also skipped:
-`ghcr.io/adamdaw/daedalus:latest` must only ever be an image built from `master`, never one
-built from an unmerged branch. The GHCR login and push steps therefore require
-`github.event_name == 'push'` and a ref of `refs/heads/master` or `refs/tags/*`.
+Pushes to other branches (Dependabot branches, feature branches) are also skipped, so a push
+to an unmerged branch never overwrites `ghcr.io/adamdaw/daedalus:latest`. The GHCR login and
+push steps require `github.event_name == 'push'` and a ref of `refs/heads/master` or
+`refs/tags/*`.
+
+`:latest` is therefore published from two sources: every push to `master`, and every tag
+push. The tag case pushes `:latest` and `:<sha>` for the tagged commit (plus `:<tag>`, see
+the versioned-tag step), whatever branch that commit is on, and `build.yml` triggers on any
+tag, not only `v*`. `:latest` is the image from the most recent master push or tag push,
+whichever ran last — normally the same commit, since release tags are cut from `master`.
 
 **Reference:** §Using secrets — https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-secrets
 
@@ -849,7 +855,7 @@ CVE-2026-48815 (sigstore) inside npm's own bundled dependency tree
 accumulated more HIGH/CRITICAL findings (tar, pacote, cross-spawn, brace-expansion,
 ip-address) with fixes that no npm release ships — every npm up to 12.x bundles tar 7.x and
 the tar fixes are in 8.x. The Dockerfile now deletes npm and npx in the same layer that
-installs the Node.js tools: the image runs mmdc and markdownlint, never npm, so the whole
+installs Node.js and the Node.js tools, so no layer of the image contains npm: the image runs mmdc and markdownlint, never npm, so the whole
 bundle is removed instead of suppressed.
 
 **Reference:** Trivy ignore format — https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#trivyignore-format

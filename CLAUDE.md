@@ -90,7 +90,9 @@ The NodeSource-bundled npm carries vulnerable copies of its own dependencies (ta
 cross-spawn, picomatch, sigstore, …) that `package.json` overrides cannot reach, and no npm
 release clears them all (every npm up to 12.x bundles tar 7.x; the tar fixes are in 8.x).
 The Dockerfile therefore deletes npm/npx after installing the Node.js tools — the image runs
-the tools, never npm. Do not reintroduce npm into the final image.
+the tools, never npm. Node itself is installed in that same `RUN`, so no image layer ever
+contains npm (a file deleted in a later layer still ships in the earlier one). Do not
+reintroduce npm into any layer of the image.
 
 ### filters/diagram.lua (pandoc-ext/diagram v1.2.0)
 Vendored Lua filter at `filters/diagram.lua`. Pinned to pandoc-ext/diagram v1.2.0. To upgrade:
@@ -189,7 +191,7 @@ daedalus/
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `build.yml` | Every push / PR / `workflow_dispatch` | lint → spellcheck → build PDF+HTML+DOCX → validate → upload artifacts; Docker job builds, validates, Trivy scans, and pushes to GHCR; version tag push also publishes `:vN.N.N` Docker tag |
+| `build.yml` | Every push / PR / `workflow_dispatch` | lint → spellcheck → build PDF+HTML+DOCX → validate → upload artifacts; Docker job builds, validates, Trivy scans, and pushes to GHCR (pushes to `master` and tag pushes only); version tag push also publishes `:vN.N.N` Docker tag; a manual `workflow_dispatch` run builds and scans but does not publish |
 | `proposals.yml` | Push to `proposals/**` / `workflow_dispatch` | Detects changed proposals (or uses manual input); builds + validates each in matrix; arc42 heading checks |
 | `release.yml` | Push of `v*` tag | lint → spellcheck → build PDF+HTML+DOCX → **validate all three** → attach to GitHub Release |
 | `codeql.yml` | Every push / PR / weekly cron | CodeQL static analysis on GitHub Actions YAML for script injection; `continue-on-error` for SARIF upload (requires GHAS) |
