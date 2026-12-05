@@ -17,7 +17,7 @@ proposals, writing sections, customising output), see [authoring.md](authoring.m
 | Chromium / Chrome | Required by mmdc (Puppeteer) | `apt install chromium` / `brew install chromium` |
 | `markdownlint-cli` 0.50.1 | Markdown linting (optional) | `npm install -g markdownlint-cli@0.50.1` |
 | `codespell` | Spell checking (optional) | `pip install --constraint requirements-dev.txt codespell` |
-| Node.js >= 22 | Required by npm tools | [nodejs.org](https://nodejs.org) |
+| Node.js >= 22.13 | Required by npm tools | [nodejs.org](https://nodejs.org) |
 
 Development tools (for testing and coverage — not required for document generation):
 
