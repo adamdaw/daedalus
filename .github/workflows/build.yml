@@ -442,10 +442,10 @@ jobs:
       - name: Attest build provenance (SLSA)
         # SLSA Level 2 provenance attestation — signs the Docker image with GitHub's
         # OIDC identity so consumers can verify it was built by this workflow.
-        # Verify with: gh attestation verify ghcr.io/adamdaw/daedalus:latest
+        # Verify with: gh attestation verify oci://ghcr.io/adamdaw/daedalus:<tag> --owner adamdaw
         # Reference: https://slsa.dev
         # Reference: https://github.com/actions/attest-build-provenance
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.push.outputs.digest != ''
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/')) && steps.push.outputs.digest != ''
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v2.2.3
         with:
           subject-name: ghcr.io/${{ github.repository }}

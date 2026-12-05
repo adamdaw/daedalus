@@ -210,7 +210,7 @@ daedalus/
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `build.yml` | Every push / PR / `workflow_dispatch` | lint → spellcheck → build PDF+HTML+DOCX → validate → upload artifacts; Docker job builds, validates, Trivy scans, and pushes `:latest` and `:<sha>` to GHCR on `master` pushes; tag pushes publish `:<sha>` and `:<tag>` without changing `:latest`; a manual `workflow_dispatch` run builds and scans but does not publish |
+| `build.yml` | Every push / PR / `workflow_dispatch` | lint → spellcheck → build PDF+HTML+DOCX → validate → upload artifacts; Docker job builds, validates, Trivy scans, and pushes `:latest` and `:<sha>` to GHCR on `master` pushes; tag pushes publish `:<sha>` and `:<tag>` without changing `:latest`; both push paths attest the image digest; a manual `workflow_dispatch` run builds and scans but does not publish |
 | `proposals.yml` | Push to `proposals/**` / `workflow_dispatch` | Detects changed proposals (or uses manual input); builds + validates each in matrix; arc42 heading checks |
 | `release.yml` | Push of `v*` tag | lint → spellcheck → build PDF+HTML+DOCX → **validate all three** → attach to GitHub Release |
 | `codeql.yml` | Every push / PR / weekly cron | CodeQL static analysis on GitHub Actions YAML for script injection; `continue-on-error` for SARIF upload (requires GHAS) |
