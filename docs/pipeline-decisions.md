@@ -345,11 +345,9 @@ to an unmerged branch never overwrites `ghcr.io/adamdaw/daedalus:latest`. The GH
 push steps require `github.event_name == 'push'` and a ref of `refs/heads/master` or
 `refs/tags/*`.
 
-`:latest` is therefore published from two sources: every push to `master`, and every tag
-push. The tag case pushes `:latest` and `:<sha>` for the tagged commit (plus `:<tag>`, see
-the versioned-tag step), whatever branch that commit is on, and `build.yml` triggers on any
-tag, not only `v*`. `:latest` is the image from the most recent master push or tag push,
-whichever ran last — normally the same commit, since release tags are cut from `master`.
+`:latest` is published only on pushes to `master`, alongside `:<sha>`. Tag pushes
+publish `:<sha>` and `:<tag>` for the tagged commit without changing `:latest`.
+`build.yml` triggers on any tag, not only `v*`.
 
 **Reference:** §Using secrets — https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-secrets
 
