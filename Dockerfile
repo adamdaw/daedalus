@@ -111,18 +111,6 @@ RUN apt-retry install -y --no-install-recommends \
     lmodern \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Node.js 22 via the official NodeSource repository.
-# Uses explicit GPG key fetch + apt source configuration instead of the 'curl | bash' pattern.
-# 'curl | bash' executes arbitrary code from a remote server; this approach only executes
-# trusted system tools (gpg, apt-get) after fetching the key.
-# Reference — https://github.com/nodesource/distributions?tab=readme-ov-file#installation-instructions-deb
-RUN curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
-      | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg \
-    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" \
-       > /etc/apt/sources.list.d/nodesource.list \
-    && apt-retry install -y --no-install-recommends nodejs \
-    && rm -rf /var/lib/apt/lists/*
-
 # Install Google Chrome for @mermaid-js/mermaid-cli (mmdc).
 # Google Chrome (not Ubuntu's chromium-browser) is used for reliable Puppeteer compatibility;
 # the Puppeteer team tests against Chrome and maintains the executable path contract.
@@ -144,6 +132,12 @@ RUN curl -fsSL https://dl-ssl.google.com/linux/linux_signing_key.pub \
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
 
+# Install Node.js 22 via the official NodeSource repository, then the Node.js tools.
+# Uses explicit GPG key fetch + apt source configuration instead of the 'curl | bash' pattern.
+# 'curl | bash' executes arbitrary code from a remote server; this approach only executes
+# trusted system tools (gpg, apt-get) after fetching the key.
+# Reference — https://github.com/nodesource/distributions?tab=readme-ov-file#installation-instructions-deb
+#
 # Install Node.js tools from package.json with npm overrides applied.
 # 'npm install -g pkg@version' has no package.json project context, so 'overrides' is
 # not honoured. Instead: install locally (which reads package.json and applies overrides),
@@ -168,12 +162,24 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
 # and npm's bundled dependency tree (tar, pacote, cross-spawn, brace-expansion, ip-address,
 # ...) carries HIGH/CRITICAL CVEs that package.json overrides cannot reach. Upgrading npm does
 # not clear them: every npm release up to 12.x still bundles tar 7.x, and the tar fixes ship
-# only in 8.x. Removing npm in the same layer keeps it out of the final filesystem.
+# only in 8.x.
+#
+# The NodeSource nodejs package bundles npm, so Node itself is installed in this same RUN.
+# A file added in one layer and deleted in a later one still ships in the earlier layer's
+# tarball; installing Node, installing the tools and deleting npm/npx in one RUN means no
+# layer of the image ever contains npm. Chrome is installed above, before Node, so a
+# package.json change does not invalidate the Chrome layer.
 #
 # Reference — npm overrides: https://docs.npmjs.com/cli/v10/configuring-npm/package-json#overrides
 # Reference — npm install: https://docs.npmjs.com/cli/v10/commands/npm-install
 COPY package.json /tmp/npm-install/package.json
-RUN cd /tmp/npm-install \
+RUN curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
+      | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" \
+       > /etc/apt/sources.list.d/nodesource.list \
+    && apt-retry install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/* \
+    && cd /tmp/npm-install \
     && npm install --no-fund --no-audit --include=dev \
     && cp -rP node_modules/. /usr/local/lib/node_modules/ \
     && for bin_link in node_modules/.bin/*; do \
