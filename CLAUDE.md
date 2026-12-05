@@ -76,10 +76,11 @@ must point to a real browser binary. Two sandbox contexts to handle:
   then set `MERMAID_BIN` to point at it. See the "Configure mmdc for pandoc" step in each workflow.
 
 ### @mermaid-js/mermaid-cli@12.0.0
-Pinned in `package.json`, Dockerfile, all three CI workflows, README.md (dependency table +
-Troubleshooting section), and CONTRIBUTING.md (dependency table). `package.json` is the source
-of truth — Dependabot opens PRs when a new version is available; update the npm install commands
-in Dockerfile, CI, README.md, and CONTRIBUTING.md to match when accepting.
+Pinned in `package.json` (source of truth; the Dockerfile installs from it), all three CI
+workflows (npm install command + npm cache key), the Makefile `check` install hint,
+CONTRIBUTING.md and docs/getting-started.md (dependency tables), and docs/troubleshooting.md
+(install command). Dependabot opens PRs against `package.json` when a new version is
+available; update the others to match when accepting.
 
 `package.json` also contains an `overrides` section that pins `picomatch` to `4.0.4` to fix
 CVE-2026-33671 in the transitive dependency chain pulled in via puppeteer. When updating mmdc,
@@ -120,10 +121,11 @@ Three local deviations, all in the Mermaid engine. Re-apply them when upgrading:
   twice with the same value; the filter's comes last and wins.
 
 ### markdownlint-cli@0.50.1
-Pinned across six places — update all together: `package.json` (source of truth),
-`.pre-commit-config.yaml`, CI npm install commands, Dockerfile, README.md (dependency
-table + Troubleshooting section), and CONTRIBUTING.md (dependency table). Dependabot opens
-PRs against `package.json`; when accepting, update the other five to match.
+Pinned in several places — update all together: `package.json` (source of truth; the
+Dockerfile installs from it), `.pre-commit-config.yaml` (`rev:`), all three CI workflows
+(npm install command + npm cache key), the Makefile `lint` install hint, and CONTRIBUTING.md
+and docs/getting-started.md (dependency tables). Dependabot opens PRs against
+`package.json`; when accepting, update the others to match.
 
 ### shellcheck-py (ShellCheck pre-commit wrapper)
 The `shellcheck-py` pre-commit hook (`.pre-commit-config.yaml`) bundles the ShellCheck
@@ -429,8 +431,15 @@ See `docs/mem-4-process-lessons.md` for the full lesson log. Quick reference:
   from `check-json` in `.pre-commit-config.yaml`; strict JSON parsing rejects `//` comments;
   use the `check-jsonc` local hook (`scripts/validate-jsonc.py`) to validate JSONC with
   comment stripping rather than skipping validation entirely
-- README.md contains hardcoded tool versions (@mermaid-js/mermaid-cli, markdownlint-cli, pandoc,
-  pandoc-crossref) that Dependabot does not update automatically — update README alongside
+- README.md does not pin tool versions. Hardcoded versions live outside `package.json` and
+  Dependabot does not update them: @mermaid-js/mermaid-cli and markdownlint-cli in the CI
+  workflows, Makefile hints, CONTRIBUTING.md and docs/getting-started.md, plus
+  docs/troubleshooting.md (mermaid-cli) and `.pre-commit-config.yaml` (markdownlint-cli);
+  the example npm cache key in docs/getting-started.md (caching section);
+  pandoc and pandoc-crossref in the Dockerfile `ARG`s and CI workflow `env:` (both with
+  SHA-256), the Makefile variables, CONTRIBUTING.md, docs/getting-started.md (including
+  the pandoc-crossref download URL) and docs/troubleshooting.md (the pandoc-crossref
+  download URL and the pandoc version warning and release link). Update them alongside
   `package.json` when accepting npm Dependabot PRs (see Critical Constraints above)
 - `pip install -r requirements-dev.txt` installs every listed package; use `--constraint`
   when an environment only needs a subset — prevents build-tool pollution in the wrong context
