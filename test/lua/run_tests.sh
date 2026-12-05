@@ -163,6 +163,26 @@ else
 fi
 
 # --------------------------------------------------------------------------
+# Test 7: Missing mermaid-config.json fails loudly (requires pandoc 3+)
+# --------------------------------------------------------------------------
+echo "Test 7: Filter without mermaid-config.json beside it fails loudly"
+if [[ "$HAVE_PANDOC3" != true ]]; then
+    skip "pandoc >= 3.0 not available"
+else
+    mkdir -p "$TMPDIR/noconfig"
+    cp "$FILTER" "$TMPDIR/noconfig/diagram.lua"
+    printf 'text\n' > "$TMPDIR/test_noconfig.md"
+    if pandoc --lua-filter "$TMPDIR/noconfig/diagram.lua" "$TMPDIR/test_noconfig.md" \
+        -o "$TMPDIR/noconfig_out.html" 2> "$TMPDIR/noconfig_err.txt"; then
+        fail "Missing config did not fail the build" "pandoc exited 0"
+    elif grep -q "Mermaid config not found: .*noconfig/mermaid-config.json" "$TMPDIR/noconfig_err.txt"; then
+        pass "Missing config fails with a message naming the expected path"
+    else
+        fail "Missing config error message unclear" "$(head -3 "$TMPDIR/noconfig_err.txt")"
+    fi
+fi
+
+# --------------------------------------------------------------------------
 # Summary
 # --------------------------------------------------------------------------
 echo ""

@@ -151,6 +151,34 @@ local graphviz = {
 }
 
 --- Mermaid engine
+
+-- Local deviation from v1.2.0: pass the repo-wide Mermaid config (filters/mermaid-config.json,
+-- next to this filter) to mmdc. Mermaid 12 changed the defaults (ELK layout, `neo` look,
+-- narrower label wrapping); the config restores the Mermaid 11 look. Resolved to an absolute
+-- path here because the engine runs mmdc inside a temporary directory. A missing config is a
+-- hard error here: inside the engine, mmdc's failure would only become a warning and the
+-- build would finish without its diagrams.
+local mermaid_config = pandoc.path.join{
+  pandoc.system.get_working_directory(),
+  pandoc.path.directory(PANDOC_SCRIPT_FILE),
+  'mermaid-config.json',
+}
+local mermaid_config_file = io.open(mermaid_config, 'r')
+if not mermaid_config_file then
+  error('Mermaid config not found: ' .. mermaid_config ..
+        ' (it must sit next to the diagram filter)')
+end
+mermaid_config_file:close()
+
+-- Local deviation from v1.2.0: pass --theme from MERMAID_THEME (default "default"), the same
+-- value the mmdc-pandoc wrapper passes, so a plain MERMAID_BIN=mmdc build gets the Mermaid 11
+-- colours too instead of Mermaid 12's `redux-color`. With the wrapper, mmdc sees --theme twice
+-- with the same value; the later one (this one) wins.
+local mermaid_theme = os.getenv('MERMAID_THEME')
+if not mermaid_theme or mermaid_theme == '' then
+  mermaid_theme = 'default'
+end
+
 local mermaid = {
   line_comment_start = '%%',
   mime_types = mime_types_set{'pdf', 'png', 'svg'},
@@ -167,7 +195,8 @@ local mermaid = {
         -- as unknown. Upstream: https://github.com/pandoc-ext/diagram/issues/73
         pipe(
           self.execpath or 'mmdc',
-          {"--input", infile, "--output", outfile},
+          {"--configFile", mermaid_config, "--theme", mermaid_theme,
+           "--input", infile, "--output", outfile},
           ''
         )
         return read_file(outfile), mime_type
