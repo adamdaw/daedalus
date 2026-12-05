@@ -5,49 +5,10 @@
 # leaving all other instances of the same CVE active.
 # Reference: https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#trivyignore-format
 #
-# ─────────────────────────────────────────────────────────────────────────────
-# CVE-2026-33671 — picomatch ReDoS in npm's internal dependency tree
-# ─────────────────────────────────────────────────────────────────────────────
-# picomatch < 4.0.4 has a Regular Expression Denial of Service vulnerability
-# in extglob pattern handling. The fix is picomatch >= 4.0.4.
+# Add an entry only for a finding that has no available fix, each with a written reason
+# and a removal condition.
 #
-# Our build tools in /usr/local/lib/node_modules/ are patched via package.json
-# overrides (picomatch forced to 4.0.4 — see overrides in package.json and the
-# "npm overrides" section in docs/pipeline-decisions.md).
-#
-# The remaining instance is in /usr/lib/node_modules/npm/ — npm's own internal
-# dependency tree. This is the npm package manager installed by NodeSource, not
-# any code we wrote or tools we invoke during the build. The ReDoS vector requires
-# user-controlled input to reach picomatch's extglob parser; npm's internal use
-# processes only trusted package manifest data during 'npm install'.
-#
-# Attempts to eliminate this via upgrading npm (10.x → 11.x) were made but npm@11.x
-# bundles tinyglobby which also carries picomatch@4.0.3 — the CVE is in npm's own
-# internal bundle regardless of version. This entry will be removed when NodeSource
-# ships a Node.js version whose bundled npm no longer includes picomatch@4.0.3.
-#
-# Reference: https://avd.aquasec.com/nvd/cve-2026-33671
-CVE-2026-33671 target:usr/lib/node_modules/npm/node_modules/picomatch/package.json
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CVE-2026-48815 — sigstore certificateOIDs bypass in npm's internal bundle
-# ─────────────────────────────────────────────────────────────────────────────
-# sigstore < 4.1.1 silently drops the `certificateOIDs` option passed to
-# sigstore.verify(), so required certificate-extension OIDs are never enforced
-# (CWE-347, integrity-only; CVSS 7.5). The fix is sigstore >= 4.1.1.
-#
-# The flagged instance is /usr/lib/node_modules/npm/node_modules/sigstore — npm's
-# own bundled provenance dependency (Node 22 / npm 10 installed by NodeSource),
-# not code we wrote nor a build tool we invoke. As with the picomatch entry above,
-# package.json overrides cannot reach npm's internal bundle, and upgrading npm is
-# the same dead end (Node 22's npm 10.x bundles sigstore 3.1.0).
-#
-# The bug is only reachable by a caller that invokes sigstore.verify() with a
-# `certificateOIDs` constraint. The daedalus image builds PDFs; it never publishes
-# npm packages nor verifies sigstore attestations at runtime, so this code path is
-# never exercised. This entry will be removed when NodeSource ships a Node.js whose
-# bundled npm includes sigstore >= 4.1.1.
-#
-# Reference: https://github.com/advisories/GHSA-52v5-jr5w-gjxr
-# Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-48815
-CVE-2026-48815 target:usr/lib/node_modules/npm/node_modules/sigstore/package.json
+# There are currently no entries. The previous entries (CVE-2026-33671 picomatch,
+# CVE-2026-48815 sigstore) targeted npm's own bundled dependency tree under
+# /usr/lib/node_modules/npm/. The Dockerfile now removes npm after installing the
+# Node.js tools, so those paths no longer exist in the image.

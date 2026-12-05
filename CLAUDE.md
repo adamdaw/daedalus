@@ -86,13 +86,11 @@ CVE-2026-33671 in the transitive dependency chain pulled in via puppeteer. When 
 check whether the new version's puppeteer dependency still requires the picomatch override —
 remove it once the upstream ships picomatch >= 4.0.4.
 
-The NodeSource-bundled npm@10.x carries picomatch@4.0.3 (CVE-2026-33671) in its own internal
-bundle — not patchable via `package.json` overrides, which only apply to packages we install.
-npm@11.x was investigated but bundles `tinyglobby` which also carries picomatch@4.0.3. A
-targeted `.trivyignore` entry suppresses the CVE at `usr/lib/node_modules/npm/node_modules/picomatch/`
-with documented justification; see `.trivyignore` and the "targeted CVE suppression" section
-in `docs/pipeline-decisions.md`. The entry will be removed when NodeSource ships a Node.js
-version whose bundled npm no longer includes picomatch@4.0.3.
+The NodeSource-bundled npm carries vulnerable copies of its own dependencies (tar, pacote,
+cross-spawn, picomatch, sigstore, …) that `package.json` overrides cannot reach, and no npm
+release clears them all (every npm up to 12.x bundles tar 7.x; the tar fixes are in 8.x).
+The Dockerfile therefore deletes npm/npx after installing the Node.js tools — the image runs
+the tools, never npm. Do not reintroduce npm into the final image.
 
 ### filters/diagram.lua (pandoc-ext/diagram v1.2.0)
 Vendored Lua filter at `filters/diagram.lua`. Pinned to pandoc-ext/diagram v1.2.0. To upgrade:
