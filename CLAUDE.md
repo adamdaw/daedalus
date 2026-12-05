@@ -100,7 +100,7 @@ download `diagram.lua` from the new release tag at https://github.com/pandoc-ext
 replace the file. The version comment at the top of the file and the `local version` variable
 must be updated to match.
 
-Two local deviations, both in the Mermaid engine. Re-apply them when upgrading:
+Three local deviations, all in the Mermaid engine. Re-apply them when upgrading:
 - It no longer passes `--pdfFit` to mmdc (removed in mermaid-cli 12, which fits PDFs by
   default and rejects the flag), unless upstream has fixed it —
   https://github.com/pandoc-ext/diagram/issues/73.
@@ -110,7 +110,14 @@ Two local deviations, both in the Mermaid engine. Re-apply them when upgrading:
   `look: classic` (12 defaults flowcharts to `neo`, which adds drop shadows), and
   `flowchart.wrappingWidth: 200` / `flowchart.minNodeWidth: 0` (12 wraps labels at 120px
   and enforces a 120px minimum node width). Keep `theme` out of this file: mmdc lets the
-  config file override `--theme`, which would break `MERMAID_THEME`.
+  config file override `--theme`, which would break `MERMAID_THEME`. If the config is
+  missing the filter raises an error when it loads, naming the expected path: an mmdc
+  failure inside the engine only becomes a warning, so the build would otherwise finish
+  without its diagrams.
+- It passes `--theme` from `MERMAID_THEME` (default `default`, matching the mmdc-pandoc
+  wrapper), so a local build with `MERMAID_BIN` set straight to `mmdc` gets the Mermaid 11
+  colours rather than Mermaid 12's `redux-color`. Through the wrapper mmdc gets `--theme`
+  twice with the same value; the filter's comes last and wins.
 
 ### markdownlint-cli@0.50.1
 Pinned across six places — update all together: `package.json` (source of truth),
@@ -171,7 +178,7 @@ daedalus/
   scripts/progress.sh           Elicitation progress dashboard
   test/scripts/         bats unit tests: 8 files, 95 tests (input-lib, gather-requirements, gather-brief, progress, validate-artifacts, assemble, coverage-script, makefile)
   test/python/          pytest tests for validate-jsonc.py (12 tests, 90% coverage gate)
-  test/lua/             Lua filter integration tests (6 tests — vendored code, no coverage gate)
+  test/lua/             Lua filter integration tests (7 tests — vendored code, no coverage gate)
   test/fixtures/        CI fixture data: requirements-answers.txt, brief-answers.txt, jsonc/
   CLAUDE.md             This file
   CONTRIBUTING.md       Developer guide — setup, workflow, PR process, release
