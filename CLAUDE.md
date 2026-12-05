@@ -435,9 +435,12 @@ See `docs/mem-4-process-lessons.md` for the full lesson log. Quick reference:
   Dependabot does not update them: @mermaid-js/mermaid-cli and markdownlint-cli in the CI
   workflows, Makefile hints, CONTRIBUTING.md and docs/getting-started.md, plus
   docs/troubleshooting.md (mermaid-cli) and `.pre-commit-config.yaml` (markdownlint-cli);
+  the example npm cache key in docs/getting-started.md (caching section);
   pandoc and pandoc-crossref in the Dockerfile `ARG`s and CI workflow `env:` (both with
-  SHA-256), the Makefile variables, CONTRIBUTING.md and docs/getting-started.md. Update them alongside `package.json`
-  when accepting npm Dependabot PRs (see Critical Constraints above)
+  SHA-256), the Makefile variables, CONTRIBUTING.md, docs/getting-started.md (including
+  the pandoc-crossref download URL) and docs/troubleshooting.md (the pandoc-crossref
+  download URL and the pandoc version warning and release link). Update them alongside
+  `package.json` when accepting npm Dependabot PRs (see Critical Constraints above)
 - `pip install -r requirements-dev.txt` installs every listed package; use `--constraint`
   when an environment only needs a subset — prevents build-tool pollution in the wrong context
 
