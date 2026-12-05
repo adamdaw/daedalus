@@ -894,15 +894,16 @@ expected source commit by the expected workflow.
 
 ## Versioned Docker Tags
 
-### `:vN.N.N` tag on version tag push
+### `:<tag>` on any tag push
 
-When a `v*` tag triggers `build.yml`, the docker job pushes an additional tag:
-`ghcr.io/owner/repo:v1.2.3`. This gives consumers a human-readable, stable version pin
+When any tag triggers `build.yml`, the docker job pushes an additional tag:
+`ghcr.io/owner/repo:<tag>` (for example, `:v1.2.3`). This gives consumers a human-readable, stable version pin
 alongside the immutable commit-SHA tag. The versioned tag is derived from `github.ref_name`
 (the pushed tag name) and applied to the same image digest as `:${{ github.sha }}`.
 
 The step uses `github.ref_type == 'tag'` to distinguish tag pushes from branch pushes,
-so only version releases receive a versioned Docker tag.
+so any pushed tag with a valid Docker tag name receives a matching Docker tag, including non-`v*` tags.
+Invalid Docker tag names (for example, names containing `/`) make this step fail after the `:<sha>` push has succeeded.
 
 ---
 

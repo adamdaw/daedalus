@@ -42,9 +42,10 @@ jobs:
 
       - name: Detect changed proposals
         id: detect
+        env:
+          INPUT: ${{ inputs.proposal }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            INPUT="${{ inputs.proposal }}"
             if [ -n "$INPUT" ]; then
               PROPOSALS="[\"$INPUT\"]"
             else
@@ -75,6 +76,8 @@ jobs:
 
   build:
     needs: detect
+    env:
+      PROPOSAL: ${{ matrix.proposal }}
     if: needs.detect.outputs.proposals != '[]' && needs.detect.outputs.proposals != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -187,10 +190,10 @@ jobs:
         run: pip install --constraint requirements-dev.txt codespell
 
       - name: Lint markdown
-        run: make lint PROPOSAL="${{ matrix.proposal }}"
+        run: make lint PROPOSAL="${PROPOSAL}"
 
       - name: Spell check
-        run: make spellcheck PROPOSAL="${{ matrix.proposal }}"
+        run: make spellcheck PROPOSAL="${PROPOSAL}"
 
       - name: Lint shell scripts (ShellCheck)
         run: |
@@ -198,23 +201,23 @@ jobs:
           shellcheck -x scripts/*.sh scripts/lib/*.sh
 
       - name: Build PDF
-        run: make build PROPOSAL="${{ matrix.proposal }}"
+        run: make build PROPOSAL="${PROPOSAL}"
 
       - name: Build HTML
-        run: make html PROPOSAL="${{ matrix.proposal }}"
+        run: make html PROPOSAL="${PROPOSAL}"
 
       - name: Build DOCX
-        run: make docx PROPOSAL="${{ matrix.proposal }}"
+        run: make docx PROPOSAL="${PROPOSAL}"
 
       - name: Validate outputs
         run: |
-          PDF="proposals/${{ matrix.proposal }}/project.pdf"
-          HTML="proposals/${{ matrix.proposal }}/project.html"
-          DOCX="proposals/${{ matrix.proposal }}/project.docx"
+          PDF="proposals/${PROPOSAL}/project.pdf"
+          HTML="proposals/${PROPOSAL}/project.html"
+          DOCX="proposals/${PROPOSAL}/project.docx"
 
-          test -s "$PDF"  || { echo "FAIL: PDF not produced for ${{ matrix.proposal }}";  exit 1; }
-          test -s "$HTML" || { echo "FAIL: HTML not produced for ${{ matrix.proposal }}"; exit 1; }
-          test -s "$DOCX" || { echo "FAIL: DOCX not produced for ${{ matrix.proposal }}"; exit 1; }
+          test -s "$PDF"  || { echo "FAIL: PDF not produced for ${PROPOSAL}";  exit 1; }
+          test -s "$HTML" || { echo "FAIL: HTML not produced for ${PROPOSAL}"; exit 1; }
+          test -s "$DOCX" || { echo "FAIL: DOCX not produced for ${PROPOSAL}"; exit 1; }
 
           pdfinfo "$PDF"
 
@@ -233,7 +236,7 @@ jobs:
 
           grep -qi "<h1" "$HTML" || { echo "FAIL: HTML missing heading content"; exit 1; }
 
-          echo "Outputs validated for ${{ matrix.proposal }}."
+          echo "Outputs validated for ${PROPOSAL}."
 
       - name: Upload proposal artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
