@@ -64,6 +64,13 @@ RUN chmod +x /usr/local/bin/apt-retry
 # that are never reached by this build pipeline).
 RUN rm -f /usr/bin/pebble
 
+# Apply Ubuntu security updates to the packages already in the base image. The pinned
+# base digest can lag the archive (e.g. apt 3.2.0 → 3.2.1ubuntu0.1 for a HIGH CVE), and
+# packages installed below are fetched current, but pre-installed ones are not upgraded
+# unless asked. Dependabot still bumps the digest; this closes the gap between bumps.
+RUN apt-retry upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Base utilities — curl used throughout (not wget) for consistency; -fsSL flags enforce
 # error detection (-f: fail on HTTP error), silent output, and redirect following.
 # --no-install-recommends: excludes optional packages not required at runtime, reducing
@@ -157,6 +164,12 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
 # overrides in package.json force picomatch to 4.0.4, patching CVE-2026-33671 in the
 # picomatch@4.0.3 transitive dependency pulled in by puppeteer.
 #
+# npm itself is removed once the tools are installed. The image runs the tools, never npm,
+# and npm's bundled dependency tree (tar, pacote, cross-spawn, brace-expansion, ip-address,
+# ...) carries HIGH/CRITICAL CVEs that package.json overrides cannot reach. Upgrading npm does
+# not clear them: every npm release up to 12.x still bundles tar 7.x, and the tar fixes ship
+# only in 8.x. Removing npm in the same layer keeps it out of the final filesystem.
+#
 # Reference — npm overrides: https://docs.npmjs.com/cli/v10/configuring-npm/package-json#overrides
 # Reference — npm install: https://docs.npmjs.com/cli/v10/commands/npm-install
 COPY package.json /tmp/npm-install/package.json
@@ -167,7 +180,8 @@ RUN cd /tmp/npm-install \
          bin_name=$(basename "$bin_link"); \
          ln -sf "/usr/local/lib/node_modules/.bin/${bin_name}" "/usr/local/bin/${bin_name}"; \
        done \
-    && rm -rf /tmp/npm-install
+    && rm -rf /tmp/npm-install /root/.npm \
+    && rm -rf /usr/lib/node_modules/npm /usr/bin/npm /usr/bin/npx
 
 # Install Python tools via a virtual environment (PEP 668 compliance).
 # COPY requirements-dev.txt so the version pin is read from the Dependabot-tracked source

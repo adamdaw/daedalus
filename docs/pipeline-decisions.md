@@ -334,11 +334,16 @@ Without a timeout, a hung step (Chrome failing to launch, network stall) consume
 
 **Reference:** https://docs.github.com/en/actions/learn-github-actions/usage-limits-billing-and-administration
 
-### `if: github.event_name != 'pull_request'` on Docker push steps
+### Docker push steps run only on pushes to `master` and tags
 
 Pull requests from forks run with a restricted `GITHUB_TOKEN` that does not have `packages:
 write` permission. Attempting a `docker push` on a fork PR fails with 403. Skipping push on
-PR still builds and validates the Docker image, and pushes only on direct pushes to the repo.
+PR still builds and validates the Docker image.
+
+Pushes to other branches (Dependabot branches, feature branches) are also skipped:
+`ghcr.io/adamdaw/daedalus:latest` must only ever be an image built from `master`, never one
+built from an unmerged branch. The GHCR login and push steps therefore require
+`github.event_name == 'push'` and a ref of `refs/heads/master` or `refs/tags/*`.
 
 **Reference:** §Using secrets — https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-secrets
 
@@ -825,7 +830,7 @@ registry — consumers pulling `:latest` always get a scanned image.
 (no actionable remediation exists). Together these settings block publishable vulnerabilities
 while avoiding alert fatigue from issues that cannot be resolved by upgrading packages.
 
-### `.trivyignore` — targeted CVE suppression for npm's internal dependency tree
+### `.trivyignore` — targeted CVE suppression (currently empty)
 
 The `.trivyignore` file suppresses CVEs that are confirmed non-actionable with a
 documented justification. Each entry uses Trivy's targeted ignore format (Trivy >= 0.53.0):
@@ -835,21 +840,17 @@ CVE-XXXX-NNNNN target:<artifact-path>
 ```
 
 The `target:` constraint limits suppression to a specific artifact path, leaving all other
-instances of the same CVE active. An entry is added only when:
-1. The affected package is inside npm's own internal bundle (`/usr/lib/node_modules/npm/`)
-   — not any code we wrote or tools we invoke
-2. The attack vector does not apply in our build pipeline context (npm's internal picomatch
-   processes only trusted package manifest data, never user-controlled input)
-3. The fix is not available through our toolchain (npm bundles its own transitive deps
-   independently of our `package.json` overrides)
+instances of the same CVE active. An entry is added only for a finding with no available
+fix, and each entry includes a documented rationale and a removal condition.
 
-The CVE-2026-33671 entry targets `usr/lib/node_modules/npm/node_modules/picomatch/package.json`
-— npm's own bundled picomatch@4.0.3 installed by NodeSource. Upgrading npm (10.x → 11.x) was
-investigated but npm@11.x bundles `tinyglobby` which also carries picomatch@4.0.3, so the CVE
-is present in npm's internal bundle regardless of npm version. The entry will be removed when
-NodeSource ships a Node.js version whose bundled npm no longer includes picomatch@4.0.3.
-
-Each entry includes a documented rationale and a removal condition.
+The file currently has no entries. It previously suppressed CVE-2026-33671 (picomatch) and
+CVE-2026-48815 (sigstore) inside npm's own bundled dependency tree
+(`/usr/lib/node_modules/npm/`), which `package.json` overrides cannot reach. That tree later
+accumulated more HIGH/CRITICAL findings (tar, pacote, cross-spawn, brace-expansion,
+ip-address) with fixes that no npm release ships — every npm up to 12.x bundles tar 7.x and
+the tar fixes are in 8.x. The Dockerfile now deletes npm and npx in the same layer that
+installs the Node.js tools: the image runs mmdc and markdownlint, never npm, so the whole
+bundle is removed instead of suppressed.
 
 **Reference:** Trivy ignore format — https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#trivyignore-format
 
