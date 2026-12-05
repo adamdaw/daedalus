@@ -629,7 +629,7 @@ invokes `npm publish`, the operation is blocked.
 
 **Reference:** https://docs.npmjs.com/cli/v10/configuring-npm/package-json#private
 
-### `"engines": { "node": ">=22" }`
+### `"engines": { "node": ">=22.13" }`
 
 Declares the Node.js version requirement. Node.js 20 reached End of Life on 30 April 2026;
 Node.js 22 is the current LTS. `npm install` warns on incompatible versions. The `engines`
@@ -637,7 +637,7 @@ field serves as executable documentation — it is checked by npm at install tim
 `engine-strict` is set) and by CI/Docker environments to verify compatibility. Without it,
 contributors using an older Node.js version would encounter cryptic runtime errors from
 `@mermaid-js/mermaid-cli` or `markdownlint-cli` rather than a clear version mismatch warning.
-The `>=22` constraint (rather than `>=20` or exact `22.x`) allows adoption of Node.js 24+
+The `>=22.13` constraint (rather than `>=20` or exact `22.x`) allows adoption of Node.js 24+
 when it becomes LTS without requiring a `package.json` update.
 
 **Reference:** Node.js release schedule — https://nodejs.org/en/about/previous-releases  

@@ -89,7 +89,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
-          key: npm-mermaid-cli-11.12.0-markdownlint-0.48.0
+          key: npm-mermaid-cli-12.0.0-markdownlint-0.50.1
 
       - name: Setup Chrome for mmdc
         uses: browser-actions/setup-chrome@2e1d749697dd1612b833dba4a722266286fbefcd # v2.1.2
@@ -114,7 +114,7 @@ jobs:
           echo "PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true" >> $GITHUB_ENV
 
       - name: Install Node.js tools
-        run: npm install -g --no-fund --no-audit @mermaid-js/mermaid-cli@11.12.0 markdownlint-cli@0.48.0
+        run: npm install -g --no-fund --no-audit @mermaid-js/mermaid-cli@12.0.0 markdownlint-cli@0.50.1
 
       - name: Install Python tools
         # GitHub Actions runners execute as a non-root user; pip installs to ~/.local (user

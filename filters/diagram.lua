@@ -162,9 +162,12 @@ local mermaid = {
         local infile = 'diagram.mmd'
         local outfile = 'diagram.' .. file_extension
         write_file(infile, code)
+        -- Local deviation from v1.2.0: "--pdfFit" removed from the argument list.
+        -- mermaid-cli 12 dropped the option (PDFs are now fitted by default) and rejects it
+        -- as unknown. Upstream: https://github.com/pandoc-ext/diagram/issues/73
         pipe(
           self.execpath or 'mmdc',
-          {"--pdfFit", "--input", infile, "--output", outfile},
+          {"--input", infile, "--output", outfile},
           ''
         )
         return read_file(outfile), mime_type

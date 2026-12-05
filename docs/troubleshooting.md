@@ -10,7 +10,7 @@ Common issues and their fixes. If something here doesn't help, please
 Install `@mermaid-js/mermaid-cli` and ensure the browser path and `MERMAID_BIN` are set:
 
 ```bash
-npm install -g @mermaid-js/mermaid-cli@11.12.0
+npm install -g @mermaid-js/mermaid-cli@12.0.0
 export PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 export PUPPETEER_EXECUTABLE_PATH=$(which chromium || which google-chrome)
 export MERMAID_BIN=$(which mmdc)

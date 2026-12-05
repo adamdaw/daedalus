@@ -98,7 +98,7 @@ clean-all: ## Remove generated output for the root example and every proposal
 	done
 
 check-filters:
-	@command -v mmdc           >/dev/null 2>&1 || { echo "Error: mmdc not found. Run: npm install -g @mermaid-js/mermaid-cli@11.12.0"; exit 1; }
+	@command -v mmdc           >/dev/null 2>&1 || { echo "Error: mmdc not found. Run: npm install -g @mermaid-js/mermaid-cli@12.0.0"; exit 1; }
 	@test -f filters/diagram.lua                || { echo "Error: filters/diagram.lua not found. Expected at: filters/diagram.lua"; exit 1; }
 	@command -v pandoc-crossref >/dev/null 2>&1 || { echo "Error: pandoc-crossref not found. See: https://github.com/lierdakil/pandoc-crossref/releases"; exit 1; }
 
@@ -229,7 +229,7 @@ watch: ## Rebuild on file changes (requires fswatch or inotify-tools)
 	fi
 
 lint: ## Run markdownlint on content files
-	@command -v markdownlint >/dev/null 2>&1 || { echo "Error: markdownlint not found. Run: npm install -g markdownlint-cli@0.48.0"; exit 1; }
+	@command -v markdownlint >/dev/null 2>&1 || { echo "Error: markdownlint not found. Run: npm install -g markdownlint-cli@0.50.1"; exit 1; }
 	markdownlint $(MARKDOWN)
 
 spellcheck: ## Run codespell on content files

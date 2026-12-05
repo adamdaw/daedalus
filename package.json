@@ -2,10 +2,10 @@
   "private": true,
   "description": "Node.js build tool pins — versions here are the source of truth for CI and Dockerfile. Dependabot opens PRs when new versions are available; update npm install commands to match.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "devDependencies": {
-    "@mermaid-js/mermaid-cli": "11.16.0",
+    "@mermaid-js/mermaid-cli": "12.0.0",
     "markdownlint-cli": "0.50.1"
   },
   "overrides": {
