@@ -902,7 +902,8 @@ alongside the immutable commit-SHA tag. The versioned tag is derived from `githu
 (the pushed tag name) and applied to the same image digest as `:${{ github.sha }}`.
 
 The step uses `github.ref_type == 'tag'` to distinguish tag pushes from branch pushes,
-so every tag push receives a matching Docker tag, not only `v*` version releases.
+so any pushed tag with a valid Docker tag name receives a matching Docker tag, including non-`v*` tags.
+Invalid Docker tag names (for example, names containing `/`) make this step fail after the `:<sha>` push has succeeded.
 
 ---
 

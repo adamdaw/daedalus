@@ -337,7 +337,7 @@ jobs:
           fetch-depth: 1
 
       - name: Log in to GHCR
-        # Publish only from master and version tags. Pushes to any other branch (Dependabot
+        # Publish only from master and any tag push. Pushes to any other branch (Dependabot
         # branches, feature branches) build and scan the image but must not overwrite :latest.
         if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
         uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
@@ -452,8 +452,8 @@ jobs:
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 
-      - name: Push versioned Docker tag (on version tags)
-        # When a vN.N.N tag is pushed, publish a human-readable version tag alongside the
+      - name: Push versioned Docker tag (on any tag push)
+        # When any tag is pushed, publish a human-readable Docker tag alongside the
         # immutable SHA-based tag. Consumers can pin to ghcr.io/owner/repo:v1.2.3 for
         # reproducible builds without tracking the full commit SHA.
         if: github.event_name == 'push' && github.ref_type == 'tag'
