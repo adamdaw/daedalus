@@ -57,8 +57,8 @@ Key tools and version pins (update all together — see `CLAUDE.md` Critical Con
 | --- | --- | --- |
 | pandoc | 3.1.13 | [GitHub releases](https://github.com/jgm/pandoc/releases) |
 | pandoc-crossref | 0.3.17.1 | [GitHub releases](https://github.com/lierdakil/pandoc-crossref/releases) |
-| @mermaid-js/mermaid-cli | 11.12.0 | `npm install -g @mermaid-js/mermaid-cli@11.12.0` |
-| markdownlint-cli | 0.48.0 | `npm install -g markdownlint-cli@0.48.0` |
+| @mermaid-js/mermaid-cli | 12.0.0 | `npm install -g @mermaid-js/mermaid-cli@12.0.0` |
+| markdownlint-cli | 0.50.1 | `npm install -g markdownlint-cli@0.50.1` |
 | codespell | `requirements-dev.txt` | `pip install --constraint requirements-dev.txt codespell` (use a venv on Ubuntu 24.04+) |
 | ShellCheck | latest | `apt-get install shellcheck` / [shellcheck.net](https://www.shellcheck.net/) |
 | bats | latest | `apt-get install bats` / [github.com/bats-core](https://github.com/bats-core/bats-core) |

@@ -237,7 +237,7 @@ RUN printf '{"executablePath":"/usr/bin/google-chrome-stable"}\n' \
     > /etc/mmdc-puppeteer.json
 
 # mmdc-pandoc: wrapper script consumed by filters/diagram.lua via MERMAID_BIN.
-# pandoc-ext/diagram calls the binary at $MERMAID_BIN with --pdfFit --input --output args.
+# pandoc-ext/diagram calls the binary at $MERMAID_BIN with --input --output args.
 # This wrapper injects --puppeteerConfigFile (for the Chrome binary + no-sandbox config)
 # and --theme (for diagram theming) before forwarding all other arguments to mmdc.
 # MERMAID_THEME defaults to "default" if unset; override with: make build MERMAID_THEME=dark

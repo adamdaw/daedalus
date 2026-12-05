@@ -14,8 +14,8 @@ produces a professional PDF, HTML, and optionally DOCX — with cover page, TOC,
 headers, Mermaid diagrams, cross-references, and bibliography.
 
 **Stack:** Pandoc 3.1.13 → XeLaTeX (PDF) / HTML5 / DOCX. Filters: pandoc-crossref 0.3.17.1,
-pandoc-ext/diagram v1.2.0 (Lua, vendored at `filters/diagram.lua`) + @mermaid-js/mermaid-cli@11.12.0 (npm).
-CI: GitHub Actions. Container: Docker (Ubuntu 24.04). Linting: markdownlint-cli@0.48.0 + codespell (see
+pandoc-ext/diagram v1.2.0 (Lua, vendored at `filters/diagram.lua`) + @mermaid-js/mermaid-cli@12.0.0 (npm).
+CI: GitHub Actions. Container: Docker (Ubuntu 24.04). Linting: markdownlint-cli@0.50.1 + codespell (see
 `requirements-dev.txt`). *(Keep tool versions here in sync with `package.json`.)*
 
 **VSDD role:** Daedalus produces the spec artifact layer in a VSDD workflow. The arc42
@@ -75,7 +75,7 @@ must point to a real browser binary. Two sandbox contexts to handle:
   jobs write a puppeteer config at `/tmp/mmdc-puppeteer.json` and create `/usr/local/bin/mmdc-pandoc`,
   then set `MERMAID_BIN` to point at it. See the "Configure mmdc for pandoc" step in each workflow.
 
-### @mermaid-js/mermaid-cli@11.12.0
+### @mermaid-js/mermaid-cli@12.0.0
 Pinned in `package.json`, Dockerfile, all three CI workflows, README.md (dependency table +
 Troubleshooting section), and CONTRIBUTING.md (dependency table). `package.json` is the source
 of truth — Dependabot opens PRs when a new version is available; update the npm install commands
@@ -100,7 +100,11 @@ download `diagram.lua` from the new release tag at https://github.com/pandoc-ext
 replace the file. The version comment at the top of the file and the `local version` variable
 must be updated to match.
 
-### markdownlint-cli@0.48.0
+One local deviation: the Mermaid engine no longer passes `--pdfFit` to mmdc (removed in
+mermaid-cli 12, which fits PDFs by default and rejects the flag). Re-apply it when upgrading
+unless upstream has fixed it — https://github.com/pandoc-ext/diagram/issues/73.
+
+### markdownlint-cli@0.50.1
 Pinned across six places — update all together: `package.json` (source of truth),
 `.pre-commit-config.yaml`, CI npm install commands, Dockerfile, README.md (dependency
 table + Troubleshooting section), and CONTRIBUTING.md (dependency table). Dependabot opens

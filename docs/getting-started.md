@@ -13,9 +13,9 @@ proposals, writing sections, customising output), see [authoring.md](authoring.m
 | `pandoc` 3.1.13 | Markdown → PDF/HTML | [pandoc.org/installing](https://pandoc.org/installing.html) |
 | `pandoc-crossref` 0.3.17.1 | Figure/table cross-references | [releases](https://github.com/lierdakil/pandoc-crossref/releases) |
 | `xelatex` | PDF rendering engine | `apt install texlive-xetex texlive-latex-extra lmodern` |
-| `@mermaid-js/mermaid-cli` 11.12.0 | Diagram rendering (mmdc) | `npm install -g @mermaid-js/mermaid-cli@11.12.0` |
+| `@mermaid-js/mermaid-cli` 12.0.0 | Diagram rendering (mmdc) | `npm install -g @mermaid-js/mermaid-cli@12.0.0` |
 | Chromium / Chrome | Required by mmdc (Puppeteer) | `apt install chromium` / `brew install chromium` |
-| `markdownlint-cli` 0.48.0 | Markdown linting (optional) | `npm install -g markdownlint-cli@0.48.0` |
+| `markdownlint-cli` 0.50.1 | Markdown linting (optional) | `npm install -g markdownlint-cli@0.50.1` |
 | `codespell` | Spell checking (optional) | `pip install --constraint requirements-dev.txt codespell` |
 | Node.js >= 22 | Required by npm tools | [nodejs.org](https://nodejs.org) |
 
@@ -211,7 +211,7 @@ All CI jobs cache:
 - The pandoc `.deb` installer (keyed by pandoc version)
 - The pandoc-crossref `.tar.xz` binary (keyed by crossref version)
 - apt package archives (stable key `apt-ubuntu-24.04-texlive-v1`, shared across all workflows; bump the suffix if packages change)
-- npm global cache (keyed by tool versions, e.g. `npm-mermaid-cli-11.12.0-markdownlint-0.48.0`; shared across all workflows)
+- npm global cache (keyed by tool versions, e.g. `npm-mermaid-cli-12.0.0-markdownlint-0.50.1`; shared across all workflows)
 
 ---
 
