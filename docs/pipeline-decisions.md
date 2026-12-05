@@ -874,8 +874,9 @@ the Docker publish step satisfies this check.
 ### Status: enabled
 
 `actions/attest-build-provenance` is enabled in the docker job of `build.yml`. The step
-runs on pushes to master, captures the image digest after GHCR push, and signs the image
-with GitHub's OIDC identity.
+runs on pushes to master and tags, using the digest captured from the SHA-tagged image
+after its GHCR push to sign the image with GitHub's OIDC identity. The versioned tag
+points to the same digest, so the attestation covers it too.
 
 Permissions required in the docker job: `id-token: write` and `attestations: write`.
 
@@ -887,8 +888,9 @@ provenance statement attached to the image in GHCR as an OCI referrer. The attes
 - The GitHub repository, ref, and commit SHA
 - The Actions workflow run ID and trigger event
 
-Consumers can verify with `gh attestation verify` to confirm the image was built from the
-expected source commit by the expected workflow.
+Consumers can verify a published tag with
+`gh attestation verify oci://ghcr.io/adamdaw/daedalus:<tag> --owner adamdaw` to confirm
+the image was built from the expected source commit by the expected workflow.
 
 ---
 
